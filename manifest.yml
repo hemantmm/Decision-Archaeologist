@@ -1,0 +1,263 @@
+modules:
+  jira:issuePanel:
+    - key: decision-panel
+      resource: issue-panel
+      resolver:
+        function: resolver
+      render: native
+      title: Decision Archaeologist
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:issueContext:
+    - key: decision-context
+      resource: issue-context
+      resolver:
+        function: resolver
+      render: native
+      title: Earlier decisions
+      label: Decisions
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      dynamicProperties:
+        function: decision-context-status
+  jira:projectPage:
+    - key: decision-log
+      resource: project-page
+      resolver:
+        function: resolver
+      render: native
+      title: Decision log
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  macro:
+    - key: decision-record
+      resource: decision-macro
+      render: native
+      resolver:
+        function: resolver
+      title: Decision record
+      description: Capture a team decision so Decision Archaeologist can find it on a
+        later Jira issue.
+      config:
+        openOnInsert: true
+  rovo:agent:
+    - key: decision-archaeologist
+      name: Decision Archaeologist
+      description: Finds earlier team decisions and records new ones.
+      icon: "resource:agent-assets;icon.svg"
+      prompt: "resource:agent-assets;prompts/agent-prompt.txt"
+      conversationStarters:
+        - Have we decided this before?
+        - What did we decide about Redis?
+        - Record this as a decision
+      actions:
+        - find-related-decisions
+        - list-decisions
+        - record-decision
+        - supersede-decision
+      skills:
+        - investigate-prior-decision
+      followUpPrompt: Offer one next step, such as opening the source, recording a
+        clearer decision, or marking an old decision superseded.
+  rovo:skill:
+    - key: investigate-prior-decision
+      source:
+        dir: skills/investigate-prior-decision
+      dependencies:
+        tools:
+          - find-related-decisions
+          - record-decision
+          - supersede-decision
+  rovo:mcp:
+    - key: decision-tools
+      name: Decision tools
+      tools:
+        - find-related-decisions
+        - list-decisions
+        - record-decision
+        - supersede-decision
+  action:
+    - key: find-related-decisions
+      name: Find related decisions
+      function: find-decisions-fn
+      actionVerb: GET
+      description: Find earlier decisions for a question or Jira issue. Returns the
+        decision, who decided it, when, confidence, and a source link.
+      inputs:
+        query:
+          title: Question
+          type: string
+          required: true
+          description: The question or issue summary to match against earlier decisions.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Optional Jira issue key, such as PLAT-12, when the question is
+            about that issue.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Optional Jira project key. Decisions from this project rank
+            slightly higher.
+    - key: list-decisions
+      name: List decisions
+      function: list-decisions-fn
+      actionVerb: GET
+      description: List saved decisions, newest first. Use this when someone asks what
+        the team has already written down.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Optional Jira project key. Leave empty to list decisions for the
+            whole site.
+        limit:
+          title: Limit
+          type: integer
+          required: false
+          description: Maximum number of decisions to return. Defaults to 10.
+    - key: record-decision
+      name: Record decision
+      function: record-decision-fn
+      actionVerb: CREATE
+      description: Store a team decision after the user states one to remember. Set
+        postToIssue true only if they ask for a Jira comment.
+      inputs:
+        title:
+          title: Title
+          type: string
+          required: true
+          description: The decision in one line, including the option that was rejected
+            when there was one.
+        summary:
+          title: Summary
+          type: string
+          required: true
+          description: What was decided, in a sentence or two a future reader can trust.
+        rationale:
+          title: Rationale
+          type: string
+          required: false
+          description: Why this was decided. Omit it when the user did not give a reason.
+        status:
+          title: Status
+          type: string
+          required: false
+          description: accepted, proposed, or superseded. Defaults to accepted.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Optional Jira project key to file the decision under.
+        sourceUrl:
+          title: Source URL
+          type: string
+          required: false
+          description: Optional link to the Confluence page or Jira comment where the
+            decision was made.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Optional Jira issue key to associate with this decision.
+        postToIssue:
+          title: Post to issue
+          type: boolean
+          required: false
+          description: Set true only when the user explicitly asks to comment on the Jira
+            issue.
+        supersedesId:
+          title: Supersedes decision ID
+          type: string
+          required: false
+          description: Optional ID of an earlier decision that this new decision replaces.
+    - key: supersede-decision
+      name: Supersede decision
+      function: supersede-decision-fn
+      actionVerb: UPDATE
+      description: Mark an earlier decision as superseded, optionally linking the newer
+        decision that replaced it.
+      inputs:
+        id:
+          title: Decision ID
+          type: string
+          required: false
+          description: ID of the decision to mark superseded, when known from list-decisions
+            or find-related-decisions.
+        title:
+          title: Decision title
+          type: string
+          required: false
+          description: Title of the decision to supersede when ID is not known.
+        supersededByTitle:
+          title: Replaced by title
+          type: string
+          required: false
+          description: Title of the newer decision that replaces the old one.
+        supersededById:
+          title: Replaced by ID
+          type: string
+          required: false
+          description: Optional ID of the newer decision that replaces the old one.
+        reason:
+          title: Reason
+          type: string
+          required: false
+          description: Short note explaining why the earlier decision was superseded.
+  trigger:
+    - key: decision-watch
+      function: issue-watch-fn
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: find-decisions-fn
+      handler: index.findRelatedDecisions
+    - key: list-decisions-fn
+      handler: index.listDecisions
+    - key: record-decision-fn
+      handler: index.recordDecision
+    - key: supersede-decision-fn
+      handler: index.supersedeDecision
+    - key: issue-watch-fn
+      handler: index.onIssueEvent
+    - key: decision-context-status
+      handler: index.issueContextStatus
+resources:
+  - key: issue-panel
+    path: src/frontend/issue-panel.jsx
+  - key: issue-context
+    path: src/frontend/issue-context.jsx
+  - key: project-page
+    path: src/frontend/project-page.jsx
+  - key: decision-macro
+    path: src/frontend/macro.jsx
+  - key: agent-assets
+    path: resources
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/24b9c6a0-afb7-41b3-b126-31d3eaa93c41
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:confluence-content.all
+    - search:confluence
+    - read:graph:issue:jira
+    - read:graph:issue-comment:jira
+    - read:graph:page:confluence
+    - read:graph:user:atlassian

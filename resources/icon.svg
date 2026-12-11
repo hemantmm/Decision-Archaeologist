@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Decision Archaeologist">
+  <rect width="64" height="64" rx="14" fill="#1F4B3A"/>
+  <path d="M12 46h40v4H12zM14 38h36v4H14zM18 30h28v4H18z" fill="#E7D7A1"/>
+  <circle cx="40" cy="22" r="9" fill="none" stroke="#F4F1E8" stroke-width="3"/>
+  <path d="M46 29l7 7" stroke="#F4F1E8" stroke-width="3" stroke-linecap="round"/>
+</svg>
