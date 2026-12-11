@@ -6,9 +6,19 @@ Paste this into the Devpost form. Replace the installation-link and video lines 
 
 Decision Archaeologist
 
-## Tagline
+## Tagline (Elevator pitch)
 
-Stop re-arguing decisions the team already made.
+Stop re-arguing settled decisions. Surfaces prior Jira & Confluence choices on new issues with a Rovo agent, MCP tools, and Teamwork Graph.
+
+## GitHub repository ("Try it out" link)
+
+`https://github.com/hemantmm/Decision-Archaeologist`
+
+> Note: Devpost's `"Try it out" links` field caps URLs at 255 characters, so put the GitHub repo URL there, put the full Forge installation link in **About the project** (Markdown) and in **Additional info → Installation link**.
+
+## App ID (Developer Console)
+
+`ari:cloud:ecosystem::app/24b9c6a0-afb7-41b3-b126-31d3eaa93c41`
 
 ## Category
 
@@ -93,12 +103,13 @@ Fallback, documented in the README and shown in the product: Jira REST comments,
 
 ## Technology requirement
 
-The project is a Forge app (`manifest.yml`, `nodejs24.x`so) installed into Jira and connectable to Confluence. It uses Forge UI Kit, the Forge resolver, Forge KVS, Jira and Confluence REST, product events, Rovo agent/action/skill/MCP modules, and the Teamwork Graph API. It was written for this hackathon and has not been published before.
+The project is a Forge app (`manifest.yml`, `nodejs24.x`) installed into Jira and connectable to Confluence. It uses Forge UI Kit, the Forge resolver, Forge KVS, Jira and Confluence REST, product events, Rovo agent/action/skill/MCP modules, and the Teamwork Graph API. It was written for this hackathon and has not been published before.
 
 ## How to judge it
 
 1. Install from the sharing link into Jira and connect Confluence.
-2. On any issue, open Decisions or the Decision Archaeologist panel and choose **Load demo decisions**.
-3. Open an issue titled "Why don't we use Redis for the new rate limiter?" The Redis decision from 14 Mar 2024 should be the top match.
-4. In Rovo Chat, ask Decision Archaeologist "have we decided this before?" about Redis or about DynamoDB for billing.
-5. The source list on the panel shows whether Teamwork Graph ran or REST was used.
+2. On any issue, open **Earlier decisions** or the **Decision Archaeologist** panel and choose **Load demo decisions**.
+3. Open an issue titled `Why don't we use Redis for the new rate limiter?` (description: `Memcached kept dropping sessions.`). The Redis decision from 14 Mar 2024 should be the top match.
+4. Click **Supersede with new decision** on a matched card to record a replacement and mark the old record `superseded`, or open the project **Decision log** tab to filter and manage records.
+5. In Rovo Chat, select **Decision Archaeologist** and ask "Have we decided whether billing should move to DynamoDB?"
+6. The source list on the panel shows whether Teamwork Graph ran or REST was used.
